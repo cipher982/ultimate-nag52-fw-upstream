@@ -849,7 +849,7 @@ void Gearbox::shift_thread()
                                 GearboxGear other = curr_target == GearboxGear::First ? GearboxGear::Second : GearboxGear::First;
                                 int other_rpm_delta = abs(sensor_data.input_rpm - calc_input_rpm_from_req_gear(sensor_data.output_rpm, other, &this->gearboxConfig));
                                 if (other_rpm_delta <= GAR_CURRENT_SETTINGS.completed_rpm) {
-                                    // A rolling garage shift can engage 1st or 2nd.
+                                    // A rolling shift into D can engage 1st or 2nd.
                                     // Accept the gear that actually synchronized before retrying.
                                     curr_target = other;
                                     this->target_gear = other;
