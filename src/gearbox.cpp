@@ -842,8 +842,27 @@ void Gearbox::shift_thread()
                             //    }
                             //}
                         } else if (0 == timer_s) {
-                            // Did not complete OK
-                            stage = 3;
+                            bool synced = false;
+                            // Below 30 output RPM the 1st/2nd RPM windows overlap.
+                            if (sensor_data.output_rpm >= 30 &&
+                                (curr_target == GearboxGear::First || curr_target == GearboxGear::Second)) {
+                                GearboxGear other = curr_target == GearboxGear::First ? GearboxGear::Second : GearboxGear::First;
+                                int other_rpm_delta = abs(sensor_data.input_rpm - calc_input_rpm_from_req_gear(sensor_data.output_rpm, other, &this->gearboxConfig));
+                                if (other_rpm_delta <= GAR_CURRENT_SETTINGS.completed_rpm) {
+                                    // A rolling garage shift can engage 1st or 2nd.
+                                    // Accept the gear that actually synchronized before retrying.
+                                    curr_target = other;
+                                    this->target_gear = other;
+                                    this->last_motion_gear = other;
+                                    substage = 0;
+                                    stage = 2;
+                                    synced = true;
+                                }
+                            }
+                            if (!synced) {
+                                // Did not complete OK
+                                stage = 3;
+                            }
                         }
                     } else {
                         // Stage 9 - Reset stage 1
